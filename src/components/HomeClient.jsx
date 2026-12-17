@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import Link from "next/link";
 import MortgageCalculator from "./MortgageCalculator";
 import PropertyModal from "./PropertyModal";
 import SavedDrawer from "./SavedDrawer";
@@ -241,7 +240,6 @@ export default function HomeClient({ initialProperties }) {
             <a href="#about" className="nav-link">About Minhaz</a>
             <a href="#calculator" className="nav-link">Calculator</a>
             <a href="#contact" className="nav-link">Contact</a>
-            <Link href="/admin" className="nav-link nav-admin-link">Admin</Link>
           </nav>
 
           <div className="header-actions">
@@ -302,9 +300,6 @@ export default function HomeClient({ initialProperties }) {
               <a href="#contact" className="mobile-nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Contact &amp; Valuation
               </a>
-              <Link href="/admin" className="mobile-nav-link" onClick={() => setMobileMenuOpen(false)}>
-                Admin Panel
-              </Link>
               <a
                 href="#contact"
                 className="btn btn-gold mobile-nav-cta"
@@ -928,7 +923,6 @@ export default function HomeClient({ initialProperties }) {
               <li><a href="#services">Our Services</a></li>
               <li><a href="#about">About Minhaz</a></li>
               <li><a href="#calculator">Mortgage Calculator</a></li>
-              <li><Link href="/admin">Admin Portal</Link></li>
             </ul>
           </div>
 

@@ -128,7 +128,7 @@ export default function ContactSection({ prefill, onShowToast }) {
           </div>
 
           <div className="contact-note-box">
-            <strong>New Launch Promise:</strong> All inquiries are stored directly in Minhaz&rsquo;s admin inbox for prompt 1-on-1 follow-up.
+            <strong>New Launch Promise:</strong> All inquiries go directly to Minhaz for prompt 1-on-1 follow-up.
           </div>
         </div>
 
