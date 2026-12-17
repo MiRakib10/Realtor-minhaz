@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import ThemeToggle from "@/components/ThemeToggle";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -52,6 +53,9 @@ export default function AdminLoginPage() {
 
   return (
     <main className="admin-login-shell">
+      <div className="admin-login-topbar">
+        <ThemeToggle />
+      </div>
       <div className="admin-login-card">
         <div className="admin-login-header">
           <Link href="/" className="brand admin-login-brand">

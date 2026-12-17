@@ -2736,3 +2736,170 @@ input[type="range"]::-moz-range-thumb {
   font-size: 0.78rem;
   color: var(--text-secondary);
 }
+
+/* ==========================================================================
+   Global Top Theme Toggle & Dark Mode Theme
+   ========================================================================== */
+.theme-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(20, 34, 30, 0.34);
+  color: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.header.scrolled .theme-toggle-btn {
+  border-color: var(--border-subtle);
+  background-color: var(--bg-card);
+  color: var(--text-primary);
+}
+
+.admin-topbar .theme-toggle-btn,
+.admin-login-topbar .theme-toggle-btn {
+  border-color: rgba(250, 248, 245, 0.28);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--text-light);
+}
+
+.theme-toggle-btn:hover {
+  border-color: var(--accent-gold);
+}
+
+.theme-toggle-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.admin-login-shell {
+  position: relative;
+}
+
+.admin-login-topbar {
+  position: absolute;
+  top: 20px;
+  right: 24px;
+  z-index: 2;
+}
+
+@media (max-width: 640px) {
+  .theme-toggle-label {
+    display: none;
+  }
+}
+
+/* Dark Theme Palette */
+:root[data-theme="dark"] {
+  --bg-canvas: #0d1513;
+  --bg-sand: #131f1b;
+  --bg-card: #182722;
+  --text-primary: #f3efe6;
+  --text-secondary: #c1cbc6;
+  --text-muted: #93a19b;
+  --accent-gold: #d5ab6c;
+  --accent-gold-hover: #e0ba7e;
+  --accent-gold-soft: rgba(213, 171, 108, 0.16);
+  --border-subtle: rgba(243, 239, 230, 0.14);
+  --shadow-sm: 0 4px 18px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 14px 36px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.58);
+}
+
+:root[data-theme="dark"] .header.scrolled {
+  background-color: rgba(13, 21, 19, 0.92);
+  border-bottom-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .hero-search-card {
+  background: rgba(24, 39, 34, 0.94);
+  border-color: rgba(243, 239, 230, 0.18);
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .search-field input,
+:root[data-theme="dark"] .search-field select,
+:root[data-theme="dark"] .modal-tour-form input,
+:root[data-theme="dark"] .form-group input:focus,
+:root[data-theme="dark"] .form-group select:focus,
+:root[data-theme="dark"] .form-group textarea:focus {
+  background-color: #101b17;
+  color: var(--text-primary);
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme="dark"] .btn-primary {
+  background-color: var(--accent-gold);
+  color: #141c19;
+}
+
+:root[data-theme="dark"] .btn-primary:hover {
+  background-color: var(--accent-gold-hover);
+}
+
+:root[data-theme="dark"] .btn-outline {
+  border-color: var(--border-subtle);
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .btn-outline:hover {
+  border-color: var(--accent-gold);
+  background-color: rgba(213, 171, 108, 0.1);
+}
+
+:root[data-theme="dark"] .service-icon,
+:root[data-theme="dark"] .contact-icon {
+  color: var(--accent-gold);
+}
+
+:root[data-theme="dark"] .service-link,
+:root[data-theme="dark"] .admin-back-link,
+:root[data-theme="dark"] .admin-map-link {
+  color: var(--text-primary);
+}
+
+:root[data-theme="dark"] .badge-feature {
+  background-color: rgba(20, 34, 30, 0.88);
+  color: var(--text-light);
+}
+
+:root[data-theme="dark"] .badge-gold-soft {
+  color: var(--accent-gold);
+}
+
+:root[data-theme="dark"] .badge-status-new {
+  background-color: rgba(213, 171, 108, 0.24);
+  color: #f3d29b;
+}
+
+:root[data-theme="dark"] .badge-status-contacted {
+  background-color: rgba(74, 159, 194, 0.2);
+  color: #9dd4ec;
+}
+
+:root[data-theme="dark"] .badge-status-scheduled {
+  background-color: rgba(72, 175, 118, 0.22);
+  color: #9de1ba;
+}
+
+:root[data-theme="dark"] .admin-ip-geo {
+  background-color: #101b17;
+  border-color: var(--border-subtle);
+}
+
+:root[data-theme="dark"] .admin-credential-hint code {
+  background-color: #101b17;
+  color: var(--accent-gold);
+}
+
+:root[data-theme="dark"] .btn-danger-outline {
+  color: #f28b82;
+  border-color: rgba(242, 139, 130, 0.35);
+}

@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import ThemeToggle from "./ThemeToggle";
 
 const PRESET_IMAGES = [
   { label: "Luxury Villa", url: "/images/prop-villa.png" },
@@ -317,6 +318,7 @@ export default function AdminDashboard({
           </div>
 
           <div className="admin-topbar-actions">
+            <ThemeToggle />
             <span className="admin-user-pill">Signed in as {username}</span>
             <Link href="/" className="btn btn-gold btn-sm">
               View Live Website

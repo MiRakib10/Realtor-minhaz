@@ -6,6 +6,7 @@ import MortgageCalculator from "./MortgageCalculator";
 import PropertyModal from "./PropertyModal";
 import SavedDrawer from "./SavedDrawer";
 import ContactSection from "./ContactSection";
+import ThemeToggle from "./ThemeToggle";
 
 const STORAGE_KEY = "realtorminhaz_saved";
 
@@ -244,6 +245,8 @@ export default function HomeClient({ initialProperties }) {
           </nav>
 
           <div className="header-actions">
+            <ThemeToggle />
+
             <button
               type="button"
               className="saved-trigger"
