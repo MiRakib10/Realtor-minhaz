@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAdminSession } from "@/lib/auth";
 import {
   extractClientIp,
@@ -19,8 +20,19 @@ export async function GET() {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
-  const inquiries = await getAllInquiries();
-  return NextResponse.json({ inquiries }, { headers: { "Cache-Control": "no-store" } });
+  try {
+    const supabase = await createSupabaseServerClient();
+    const inquiries = await getAllInquiries(supabase);
+    return NextResponse.json(
+      { inquiries },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to load inquiries." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request) {
@@ -54,8 +66,11 @@ export async function POST(request) {
 
     // Return minimal public confirmation without exposing IP/geo tracking to visitor
     return NextResponse.json({ ok: true, id: inquiry.id }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Failed to save inquiry." }, { status: 400 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err?.message || "Failed to save inquiry." },
+      { status: 400 }
+    );
   }
 }
 
@@ -70,10 +85,14 @@ export async function PATCH(request) {
     const id = String(body?.id || "").trim();
     const status = String(body?.status || "").trim();
     if (!id || !status) {
-      return NextResponse.json({ error: "Inquiry ID and status required." }, { status: 400 });
+      return NextResponse.json(
+        { error: "Inquiry ID and status required." },
+        { status: 400 }
+      );
     }
 
-    const result = await updateInquiryStatus(id, status);
+    const supabase = await createSupabaseServerClient();
+    const result = await updateInquiryStatus(id, status, supabase);
     if (result === null) {
       return NextResponse.json({ error: "Inquiry not found." }, { status: 404 });
     }
@@ -82,7 +101,10 @@ export async function PATCH(request) {
     }
     return NextResponse.json({ inquiry: result });
   } catch {
-    return NextResponse.json({ error: "Failed to update inquiry." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Failed to update inquiry." },
+      { status: 400 }
+    );
   }
 }
 
@@ -91,14 +113,23 @@ export async function DELETE(request) {
   if (!session) {
     return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
   }
-  const { searchParams } = new URL(request.url);
-  const id = searchParams.get("id");
-  if (!id) {
-    return NextResponse.json({ error: "Inquiry ID required." }, { status: 400 });
+
+  try {
+    const { searchParams } = new URL(request.url);
+    const id = searchParams.get("id");
+    if (!id) {
+      return NextResponse.json({ error: "Inquiry ID required." }, { status: 400 });
+    }
+    const supabase = await createSupabaseServerClient();
+    const ok = await deleteInquiry(id, supabase);
+    if (!ok) {
+      return NextResponse.json({ error: "Inquiry not found." }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to delete inquiry." },
+      { status: 500 }
+    );
   }
-  const ok = await deleteInquiry(id);
-  if (!ok) {
-    return NextResponse.json({ error: "Inquiry not found." }, { status: 404 });
-  }
-  return NextResponse.json({ ok: true });
 }

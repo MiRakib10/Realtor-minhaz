@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAdminSession } from "@/lib/auth";
 import { deleteProperty, updateProperty } from "@/lib/properties-store";
 
 export async function PUT(request, context) {
   const session = await getAdminSession();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized. Please log in as admin." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized. Please log in as admin." },
+      { status: 401 }
+    );
   }
 
   try {
@@ -23,27 +27,41 @@ export async function PUT(request, context) {
       );
     }
 
-    const updated = await updateProperty(id, body);
+    const supabase = await createSupabaseServerClient();
+    const updated = await updateProperty(id, body, supabase);
     if (!updated) {
       return NextResponse.json({ error: "Property not found." }, { status: 404 });
     }
     return NextResponse.json({ property: updated });
-  } catch {
-    return NextResponse.json({ error: "Failed to update property." }, { status: 400 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err?.message || "Failed to update property." },
+      { status: 400 }
+    );
   }
 }
 
 export async function DELETE(_request, context) {
   const session = await getAdminSession();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized. Please log in as admin." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized. Please log in as admin." },
+      { status: 401 }
+    );
   }
 
-  const { id } = await context.params;
-  const deleted = await deleteProperty(id);
-  if (!deleted) {
-    return NextResponse.json({ error: "Property not found." }, { status: 404 });
+  try {
+    const { id } = await context.params;
+    const supabase = await createSupabaseServerClient();
+    const deleted = await deleteProperty(id, supabase);
+    if (!deleted) {
+      return NextResponse.json({ error: "Property not found." }, { status: 404 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to delete property." },
+      { status: 500 }
+    );
   }
-
-  return NextResponse.json({ ok: true });
 }

@@ -1,9 +1,9 @@
-import fs from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAdminSession } from "@/lib/auth";
 
-const UPLOADS_DIR = path.join(process.cwd(), "data", "uploads");
+const BUCKET_NAME = "property-images";
 const MAX_FILE_SIZE = 8 * 1024 * 1024; // 8MB
 
 const MIME_TO_EXT = {
@@ -17,7 +17,10 @@ const MIME_TO_EXT = {
 export async function POST(request) {
   const session = await getAdminSession();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized. Please log in as admin." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized. Please log in as admin." },
+      { status: 401 }
+    );
   }
 
   try {
@@ -43,22 +46,56 @@ export async function POST(request) {
       );
     }
 
-    const baseName = path
-      .basename(file.name || "property", path.extname(file.name || ""))
-      .replace(/[^a-zA-Z0-9_-]/g, "-")
-      .replace(/-+/g, "-")
-      .slice(0, 40) || "property";
+    const baseName =
+      path
+        .basename(file.name || "property", path.extname(file.name || ""))
+        .replace(/[^a-zA-Z0-9_-]/g, "-")
+        .replace(/-+/g, "-")
+        .slice(0, 40) || "property";
 
     const filename = `${baseName}-${Date.now()}.${ext}`;
-    await fs.mkdir(UPLOADS_DIR, { recursive: true });
     const arrayBuffer = await file.arrayBuffer();
-    await fs.writeFile(path.join(UPLOADS_DIR, filename), Buffer.from(arrayBuffer));
+    const buffer = Buffer.from(arrayBuffer);
 
-    return NextResponse.json(
-      { url: `/api/uploads/${filename}`, filename },
-      { status: 201 }
-    );
+    const supabase = await createSupabaseServerClient();
+    const { error: uploadError } = await supabase.storage
+      .from(BUCKET_NAME)
+      .upload(filename, buffer, {
+        contentType: file.type,
+        upsert: true
+      });
+
+    if (uploadError) {
+      return NextResponse.json(
+        { error: uploadError.message || "Storage upload failed." },
+        { status: 500 }
+      );
+    }
+
+    const {
+      data: { publicUrl }
+    } = supabase.storage.from(BUCKET_NAME).getPublicUrl(filename);
+
+    return NextResponse.json({ url: publicUrl, filename }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "Image upload failed." }, { status: 500 });
   }
+}
+
+export async function DELETE(request) {
+  const session = await getAdminSession();
+  if (!session) {
+    return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
+  }
+  const { searchParams } = new URL(request.url);
+  const filename = searchParams.get("filename");
+  if (!filename || filename.includes("..")) {
+    return NextResponse.json({ error: "Valid filename required." }, { status: 400 });
+  }
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.storage.from(BUCKET_NAME).remove([filename]);
+  if (error) {
+    return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true });
 }

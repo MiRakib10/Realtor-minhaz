@@ -131,7 +131,7 @@ export default function AdminLoginPage() {
 
         <div className="admin-login-footer">
           <p className="admin-credential-hint">
-            Default local credentials: <code>minhaz</code> / <code>minhaz123</code> (customize in <code>.env.local</code>)
+            Admin login: <code>minhaz</code> (or <code>admin@realtorminhaz.com</code>) / <code>minhaz123</code>
           </p>
           <Link href="/" className="admin-back-link">
             &larr; Back to RealtorMinhaz Home

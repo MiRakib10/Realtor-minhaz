@@ -1,25 +1,32 @@
 import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAdminSession } from "@/lib/auth";
 import { createProperty, getAllProperties } from "@/lib/properties-store";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const properties = await getAllProperties();
-  return NextResponse.json(
-    { properties },
-    {
-      headers: {
-        "Cache-Control": "no-store"
-      }
-    }
-  );
+  try {
+    const properties = await getAllProperties();
+    return NextResponse.json(
+      { properties },
+      { headers: { "Cache-Control": "no-store" } }
+    );
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to load properties." },
+      { status: 500 }
+    );
+  }
 }
 
 export async function POST(request) {
   const session = await getAdminSession();
   if (!session) {
-    return NextResponse.json({ error: "Unauthorized. Please log in as admin." }, { status: 401 });
+    return NextResponse.json(
+      { error: "Unauthorized. Please log in as admin." },
+      { status: 401 }
+    );
   }
 
   try {
@@ -36,9 +43,13 @@ export async function POST(request) {
       );
     }
 
-    const property = await createProperty(body);
+    const supabase = await createSupabaseServerClient();
+    const property = await createProperty(body, supabase);
     return NextResponse.json({ property }, { status: 201 });
-  } catch {
-    return NextResponse.json({ error: "Failed to create property." }, { status: 400 });
+  } catch (err) {
+    return NextResponse.json(
+      { error: err?.message || "Failed to create property." },
+      { status: 400 }
+    );
   }
 }

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAdminSession } from "@/lib/auth";
 import { getAllProperties } from "@/lib/properties-store";
 import { getAllInquiries } from "@/lib/inquiries-store";
@@ -12,9 +13,10 @@ export default async function AdminPage() {
     redirect("/admin/login");
   }
 
+  const supabase = await createSupabaseServerClient();
   const [properties, inquiries] = await Promise.all([
-    getAllProperties(),
-    getAllInquiries()
+    getAllProperties(supabase),
+    getAllInquiries(supabase)
   ]);
 
   return (
