@@ -4,7 +4,8 @@ import { useState, useEffect, useMemo } from "react";
 import MortgageCalculator from "./MortgageCalculator";
 import PropertyModal from "./PropertyModal";
 import SavedDrawer from "./SavedDrawer";
-import ContactSection from "./ContactSection";
+import ContactSection, { SOCIAL_CHANNELS, SocialIcon } from "./ContactSection";
+import AppointmentSection from "./AppointmentSection";
 import ThemeToggle from "./ThemeToggle";
 
 const STORAGE_KEY = "realtorminhaz_saved";
@@ -239,6 +240,7 @@ export default function HomeClient({ initialProperties }) {
             <a href="#services" className="nav-link">Services</a>
             <a href="#about" className="nav-link">About Minhaz</a>
             <a href="#calculator" className="nav-link">Calculator</a>
+            <a href="#appointment" className="nav-link">Appointments</a>
             <a href="#contact" className="nav-link">Contact</a>
           </nav>
 
@@ -264,8 +266,8 @@ export default function HomeClient({ initialProperties }) {
               <span className="saved-count">{savedProperties.length}</span>
             </button>
 
-            <a href="#contact" className="btn btn-gold btn-sm header-cta">
-              Book Consultation
+            <a href="#appointment" className="btn btn-gold btn-sm header-cta">
+              Book Appointment
             </a>
 
             <button
@@ -297,15 +299,18 @@ export default function HomeClient({ initialProperties }) {
               <a href="#calculator" className="mobile-nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Mortgage Calculator
               </a>
+              <a href="#appointment" className="mobile-nav-link" onClick={() => setMobileMenuOpen(false)}>
+                Book Appointment
+              </a>
               <a href="#contact" className="mobile-nav-link" onClick={() => setMobileMenuOpen(false)}>
                 Contact &amp; Valuation
               </a>
               <a
-                href="#contact"
+                href="#appointment"
                 className="btn btn-gold mobile-nav-cta"
                 onClick={() => setMobileMenuOpen(false)}
               >
-                Book Consultation
+                Book Appointment
               </a>
             </div>
           </div>
@@ -888,6 +893,9 @@ export default function HomeClient({ initialProperties }) {
           </div>
         </section>
 
+        {/* Appointment Booking Section */}
+        <AppointmentSection properties={properties} onShowToast={showToast} />
+
         {/* Contact & Free Valuation Section */}
         <ContactSection prefill={contactPrefill} onShowToast={showToast} />
       </main>
@@ -914,6 +922,21 @@ export default function HomeClient({ initialProperties }) {
             <p className="footer-desc">
               Curated residential, commercial, and waterfront properties backed by honest, founder-led advisory from Minhaz.
             </p>
+            <div className="footer-socials" aria-label="Social media and direct contact">
+              {SOCIAL_CHANNELS.map((channel) => (
+                <a
+                  key={channel.id}
+                  href={channel.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-social-link"
+                  aria-label={channel.label}
+                  title={channel.label}
+                >
+                  <SocialIcon id={channel.id} />
+                </a>
+              ))}
+            </div>
           </div>
 
           <div className="footer-col">
@@ -923,6 +946,7 @@ export default function HomeClient({ initialProperties }) {
               <li><a href="#services">Our Services</a></li>
               <li><a href="#about">About Minhaz</a></li>
               <li><a href="#calculator">Mortgage Calculator</a></li>
+              <li><a href="#appointment">Book Appointment</a></li>
             </ul>
           </div>
 

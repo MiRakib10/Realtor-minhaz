@@ -2903,3 +2903,346 @@ input[type="range"]::-moz-range-thumb {
   color: #f28b82;
   border-color: rgba(242, 139, 130, 0.35);
 }
+
+/* ==========================================================================
+   Social Contact Channels (Facebook, Gmail, Instagram, WhatsApp)
+   ========================================================================== */
+.social-connect-block {
+  margin-bottom: 22px;
+}
+
+.social-connect-label {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}
+
+.social-contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.social-contact-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-card);
+  transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition);
+  min-width: 0;
+}
+
+.social-contact-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.social-contact-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  color: #ffffff;
+}
+
+.social-contact-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+.social-whatsapp .social-contact-icon {
+  background-color: #1fa855;
+}
+.social-whatsapp:hover {
+  border-color: rgba(31, 168, 85, 0.55);
+}
+
+.social-gmail .social-contact-icon {
+  background-color: #d93025;
+}
+.social-gmail:hover {
+  border-color: rgba(217, 48, 37, 0.55);
+}
+
+.social-facebook .social-contact-icon {
+  background-color: #1877f2;
+}
+.social-facebook:hover {
+  border-color: rgba(24, 119, 242, 0.55);
+}
+
+.social-instagram .social-contact-icon {
+  background: linear-gradient(135deg, #f58529 0%, #dd2a7b 55%, #8134af 100%);
+}
+.social-instagram:hover {
+  border-color: rgba(221, 42, 123, 0.55);
+}
+
+.social-contact-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.social-contact-meta strong {
+  font-size: 0.9rem;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.social-contact-meta span {
+  font-size: 0.76rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.footer-socials {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.footer-social-link {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--border-dark);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: rgba(250, 248, 245, 0.9);
+  display: grid;
+  place-items: center;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.footer-social-link svg {
+  width: 18px;
+  height: 18px;
+}
+
+.footer-social-link:hover {
+  background-color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: #141c19;
+}
+
+/* ==========================================================================
+   Appointment Booking Section
+   ========================================================================== */
+.appointment-section {
+  background-color: var(--bg-sand);
+}
+
+.appointment-grid {
+  display: grid;
+  grid-template-columns: 0.88fr 1.12fr;
+  gap: 48px;
+  align-items: start;
+}
+
+.appointment-lead {
+  margin: 0 0 28px;
+  color: var(--text-secondary);
+}
+
+.appointment-highlights {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.appointment-highlight-item {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.highlight-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background-color: var(--accent-gold);
+  margin-top: 7px;
+  flex-shrink: 0;
+}
+
+.appointment-highlight-item strong {
+  display: block;
+  font-size: 0.98rem;
+  margin-bottom: 2px;
+}
+
+.appointment-highlight-item p {
+  margin: 0;
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.appointment-card {
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 34px;
+  box-shadow: var(--shadow-md);
+}
+
+.appointment-form h3 {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-size: 1.85rem;
+}
+
+.slot-label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.time-slot-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.time-slot-btn {
+  padding: 10px 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-canvas);
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+  font-weight: 600;
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition);
+}
+
+.time-slot-btn:hover {
+  border-color: var(--accent-gold);
+  color: var(--text-primary);
+}
+
+.time-slot-btn.active {
+  background-color: var(--bg-dark);
+  border-color: var(--bg-dark);
+  color: var(--text-light);
+}
+
+:root[data-theme="dark"] .time-slot-btn.active {
+  background-color: var(--accent-gold);
+  border-color: var(--accent-gold);
+  color: #141c19;
+}
+
+/* Admin Appointments Dashboard Additions */
+.admin-stats-grid {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.tab-pending-dot {
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-gold);
+  color: #141c19;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.appointment-datetime-pill {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-dark);
+  color: var(--text-light);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+:root[data-theme="dark"] .appointment-datetime-pill {
+  background-color: var(--accent-gold);
+  color: #141c19;
+}
+
+.badge-apt-pending {
+  background-color: rgba(196, 154, 91, 0.24);
+  color: #7c561d;
+}
+
+.badge-apt-confirmed {
+  background-color: rgba(46, 125, 82, 0.16);
+  color: #1f5c3a;
+}
+
+.badge-apt-completed {
+  background-color: rgba(45, 114, 143, 0.15);
+  color: #1f5c75;
+}
+
+.badge-apt-cancelled {
+  background-color: rgba(194, 65, 54, 0.14);
+  color: #9f2d24;
+}
+
+:root[data-theme="dark"] .badge-apt-pending {
+  color: #f3d29b;
+}
+
+:root[data-theme="dark"] .badge-apt-confirmed {
+  color: #9de1ba;
+}
+
+:root[data-theme="dark"] .badge-apt-completed {
+  color: #9dd4ec;
+}
+
+:root[data-theme="dark"] .badge-apt-cancelled {
+  color: #f28b82;
+}
+
+.apt-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 1120px) {
+  .admin-stats-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 960px) {
+  .appointment-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .social-contact-grid,
+  .time-slot-grid,
+  .admin-stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .appointment-card {
+    padding: 24px 20px;
+  }
+}
+
+@media (max-width: 440px) {
+  .social-contact-grid {
+    grid-template-columns: 1fr;
+  }
+}

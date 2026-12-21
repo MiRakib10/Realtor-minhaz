@@ -3,6 +3,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getAdminSession } from "@/lib/auth";
 import { getAllProperties } from "@/lib/properties-store";
 import { getAllInquiries } from "@/lib/inquiries-store";
+import { getAllAppointments } from "@/lib/appointments-store";
 import AdminDashboard from "@/components/AdminDashboard";
 
 export const dynamic = "force-dynamic";
@@ -14,15 +15,17 @@ export default async function AdminPage() {
   }
 
   const supabase = await createSupabaseServerClient();
-  const [properties, inquiries] = await Promise.all([
+  const [properties, inquiries, appointments] = await Promise.all([
     getAllProperties(supabase),
-    getAllInquiries(supabase)
+    getAllInquiries(supabase),
+    getAllAppointments(supabase)
   ]);
 
   return (
     <AdminDashboard
       initialProperties={properties}
       initialInquiries={inquiries}
+      initialAppointments={appointments}
       username={session.username}
     />
   );

@@ -36,11 +36,13 @@ const EMPTY_FORM = {
 export default function AdminDashboard({
   initialProperties,
   initialInquiries,
+  initialAppointments,
   username
 }) {
   const router = useRouter();
   const [properties, setProperties] = useState(initialProperties || []);
   const [inquiries, setInquiries] = useState(initialInquiries || []);
+  const [appointments, setAppointments] = useState(initialAppointments || []);
   const [activeTab, setActiveTab] = useState("properties");
 
   const [form, setForm] = useState(EMPTY_FORM);
@@ -49,7 +51,10 @@ export default function AdminDashboard({
   const [saving, setSaving] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [inquirySearch, setInquirySearch] = useState("");
+  const [appointmentSearch, setAppointmentSearch] = useState("");
+  const [appointmentStatusFilter, setAppointmentStatusFilter] = useState("All");
   const [refreshingInquiries, setRefreshingInquiries] = useState(false);
+  const [refreshingAppointments, setRefreshingAppointments] = useState(false);
   const [toast, setToast] = useState("");
   const [formError, setFormError] = useState("");
 
@@ -62,14 +67,17 @@ export default function AdminDashboard({
     const forSale = properties.filter((p) => p.status === "sale").length;
     const forRent = properties.filter((p) => p.status === "rent").length;
     const featured = properties.filter((p) => p.featured).length;
+    const pendingAppointments = appointments.filter((a) => a.status === "Pending").length;
     return {
       total: properties.length,
       forSale,
       forRent,
       featured,
-      inquiries: inquiries.length
+      inquiries: inquiries.length,
+      appointments: appointments.length,
+      pendingAppointments
     };
-  }, [properties, inquiries]);
+  }, [properties, inquiries, appointments]);
 
   const filteredListings = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -90,6 +98,19 @@ export default function AdminDashboard({
         .includes(q)
     );
   }, [inquiries, inquirySearch]);
+
+  const filteredAppointments = useMemo(() => {
+    const q = appointmentSearch.trim().toLowerCase();
+    return appointments.filter((item) => {
+      if (appointmentStatusFilter !== "All" && item.status !== appointmentStatusFilter) {
+        return false;
+      }
+      if (!q) return true;
+      return `${item.clientName} ${item.clientPhone} ${item.clientEmail} ${item.clientAddress} ${item.propertyTitle} ${item.meetingType} ${item.appointmentDate} ${item.appointmentTime} ${item.ipAddress || ""} ${item.ipLocation?.summary || ""}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [appointments, appointmentSearch, appointmentStatusFilter]);
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -280,6 +301,60 @@ export default function AdminDashboard({
     }
   }
 
+  async function handleRefreshAppointments() {
+    setRefreshingAppointments(true);
+    try {
+      const res = await fetch("/api/appointments", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.appointments)) {
+          setAppointments(data.appointments);
+          notify("Appointments refreshed.");
+        }
+      }
+    } catch {
+      notify("Could not refresh appointments.");
+    } finally {
+      setRefreshingAppointments(false);
+    }
+  }
+
+  async function handleAppointmentStatusChange(id, nextStatus) {
+    try {
+      const res = await fetch("/api/appointments", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status: nextStatus })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setAppointments((prev) =>
+          prev.map((item) => (item.id === id ? data.appointment : item))
+        );
+        notify(`Appointment marked as ${nextStatus}.`);
+      } else {
+        notify("Could not update appointment status.");
+      }
+    } catch {
+      notify("Error updating appointment status.");
+    }
+  }
+
+  async function handleDeleteAppointment(id) {
+    if (!window.confirm("Remove this appointment from the schedule?")) return;
+    try {
+      const res = await fetch(`/api/appointments?id=${encodeURIComponent(id)}`, {
+        method: "DELETE"
+      });
+      if (res.ok) {
+        setAppointments((prev) => prev.filter((item) => item.id !== id));
+        notify("Appointment removed.");
+      }
+    } catch {
+      notify("Could not remove appointment.");
+    }
+  }
+
   async function handleDeleteInquiry(id) {
     try {
       const res = await fetch(`/api/inquiries?id=${encodeURIComponent(id)}`, {
@@ -353,6 +428,10 @@ export default function AdminDashboard({
             <span className="stat-label">Client Inquiries</span>
             <strong className="stat-value">{stats.inquiries}</strong>
           </div>
+          <div className="admin-stat-card">
+            <span className="stat-label">Appointments</span>
+            <strong className="stat-value">{stats.appointments}</strong>
+          </div>
         </section>
 
         {/* Tabs */}
@@ -366,6 +445,16 @@ export default function AdminDashboard({
           </button>
           <button
             type="button"
+            className={`admin-tab ${activeTab === "appointments" ? "active" : ""}`}
+            onClick={() => setActiveTab("appointments")}
+          >
+            Appointments ({appointments.length})
+            {stats.pendingAppointments > 0 && (
+              <span className="tab-pending-dot">{stats.pendingAppointments} new</span>
+            )}
+          </button>
+          <button
+            type="button"
             className={`admin-tab ${activeTab === "inquiries" ? "active" : ""}`}
             onClick={() => setActiveTab("inquiries")}
           >
@@ -373,7 +462,177 @@ export default function AdminDashboard({
           </button>
         </div>
 
-        {activeTab === "properties" ? (
+        {activeTab === "appointments" ? (
+          <section className="admin-card">
+            <div className="admin-card-head">
+              <div>
+                <p className="eyebrow">Scheduled Clients</p>
+                <h2>Booked Appointments</h2>
+              </div>
+              <div className="admin-inquiry-controls">
+                <select
+                  aria-label="Filter appointments by status"
+                  className="admin-status-select"
+                  value={appointmentStatusFilter}
+                  onChange={(e) => setAppointmentStatusFilter(e.target.value)}
+                >
+                  <option value="All">All Statuses</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Completed">Completed</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+                <input
+                  type="search"
+                  className="admin-search-input"
+                  placeholder="Search client, date, phone, or property..."
+                  value={appointmentSearch}
+                  onChange={(e) => setAppointmentSearch(e.target.value)}
+                />
+                <button
+                  type="button"
+                  className="btn btn-outline btn-sm"
+                  onClick={handleRefreshAppointments}
+                  disabled={refreshingAppointments}
+                >
+                  {refreshingAppointments ? "Refreshing..." : "Refresh"}
+                </button>
+              </div>
+            </div>
+
+            {filteredAppointments.length === 0 ? (
+              <p className="admin-empty-text">
+                {appointments.length === 0
+                  ? "No appointments booked yet. Clients who book from the homepage Appointment section will appear here."
+                  : "No appointments match your current filter."}
+              </p>
+            ) : (
+              <div className="admin-inquiries-list">
+                {filteredAppointments.map((apt) => {
+                  const cleanPhone = String(apt.clientPhone || "").replace(/[^\d+]/g, "");
+                  const waDigits = cleanPhone.replace(/^\+/, "");
+                  const waUrl = waDigits
+                    ? `https://wa.me/${waDigits}?text=${encodeURIComponent(
+                        `Hi ${apt.clientName}, this is Minhaz from RealtorMinhaz confirming your ${apt.meetingType} on ${apt.appointmentDate} at ${apt.appointmentTime}.`
+                      )}`
+                    : "";
+                  const mapUrl = apt.clientAddress
+                    ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(apt.clientAddress)}`
+                    : "";
+                  const currentStatus = apt.status || "Pending";
+
+                  return (
+                    <article className="admin-inquiry-item admin-appointment-card" key={apt.id}>
+                      <div className="admin-inquiry-top">
+                        <div>
+                          <div className="admin-listing-badges">
+                            <span className="appointment-datetime-pill">
+                              {apt.appointmentDate} &bull; {apt.appointmentTime}
+                            </span>
+                            <span className="badge badge-feature">{apt.meetingType}</span>
+                            <span className={`badge badge-apt-${currentStatus.toLowerCase()}`}>
+                              {currentStatus}
+                            </span>
+                          </div>
+                          <h3>{apt.clientName}</h3>
+                          <p className="admin-inquiry-contact">
+                            <a href={`tel:${cleanPhone}`}>{apt.clientPhone}</a>
+                            {apt.clientEmail ? ` • ${apt.clientEmail}` : ""}
+                          </p>
+                        </div>
+
+                        <div className="admin-inquiry-head-actions">
+                          <select
+                            aria-label={`Update appointment status for ${apt.clientName}`}
+                            className="admin-status-select"
+                            value={currentStatus}
+                            onChange={(e) => handleAppointmentStatusChange(apt.id, e.target.value)}
+                          >
+                            <option value="Pending">Pending</option>
+                            <option value="Confirmed">Confirmed</option>
+                            <option value="Completed">Completed</option>
+                            <option value="Cancelled">Cancelled</option>
+                          </select>
+                          <button
+                            type="button"
+                            className="btn btn-danger-outline btn-sm"
+                            onClick={() => handleDeleteAppointment(apt.id)}
+                          >
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+
+                      {apt.propertyTitle && (
+                        <p className="admin-inquiry-budget">
+                          <strong>Property / Topic:</strong> {apt.propertyTitle}
+                        </p>
+                      )}
+
+                      {apt.clientAddress && (
+                        <div className="admin-inquiry-address">
+                          <div className="address-pin-row">
+                            <div className="address-text-group">
+                              <span className="address-label">Client / Property Address</span>
+                              <strong>{apt.clientAddress}</strong>
+                            </div>
+                            {mapUrl && (
+                              <a
+                                href={mapUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="admin-map-link"
+                              >
+                                View on Map &nearr;
+                              </a>
+                            )}
+                          </div>
+                        </div>
+                      )}
+
+                      {apt.notes && <p className="admin-inquiry-msg">{apt.notes}</p>}
+
+                      <div className="apt-quick-actions">
+                        <a href={`tel:${cleanPhone}`} className="btn btn-outline btn-sm">
+                          Call Client
+                        </a>
+                        {waUrl && (
+                          <a
+                            href={waUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="btn btn-gold btn-sm"
+                          >
+                            Confirm on WhatsApp
+                          </a>
+                        )}
+                      </div>
+
+                      <div className="admin-inquiry-tracking">
+                        <span>
+                          <strong>IP:</strong> {apt.ipAddress || "Not recorded"}
+                        </span>
+                        {apt.ipLocation?.summary && (
+                          <span>
+                            <strong>Loc:</strong> {apt.ipLocation.summary}
+                          </span>
+                        )}
+                        {apt.device && (
+                          <span>
+                            <strong>Device:</strong> {apt.device}
+                          </span>
+                        )}
+                        <span className="admin-inquiry-date">
+                          Booked {new Date(apt.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        ) : activeTab === "properties" ? (
           <div className="admin-workspace-grid">
             {/* Add / Edit Property Form */}
             <section className="admin-card" id="propertyEditorCard">
