@@ -13,14 +13,14 @@ export const SOCIAL_CHANNELS = [
   {
     id: "gmail",
     label: "Gmail",
-    handle: "realtorminhaz@gmail.com",
-    href: "https://mail.google.com/mail/?view=cm&to=realtorminhaz@gmail.com&su=Real%20Estate%20Inquiry"
+    handle: "minhaz.realtor@gmail.com",
+    href: "https://mail.google.com/mail/?view=cm&to=minhaz.realtor@gmail.com&su=Real%20Estate%20Inquiry"
   },
   {
     id: "facebook",
     label: "Facebook",
     handle: "fb.com/realtorminhaz",
-    href: "https://facebook.com/realtorminhaz"
+    href: "https://www.facebook.com/profile.php?id=61581571862483"
   },
   {
     id: "instagram",
@@ -171,8 +171,8 @@ export default function ContactSection({ prefill, onShowToast }) {
               </span>
               <div>
                 <span className="detail-label">Gmail</span>
-                <a href="mailto:realtorminhaz@gmail.com" className="detail-value">
-                  realtorminhaz@gmail.com
+                <a href="mailto:minhaz.realtor@gmail.com" className="detail-value">
+                  minhaz.realtor@gmail.com
                 </a>
               </div>
             </div>
