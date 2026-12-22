@@ -7,8 +7,8 @@ export const SOCIAL_CHANNELS = [
   {
     id: "whatsapp",
     label: "WhatsApp",
-    handle: "+1 (555) 234-5678",
-    href: "https://wa.me/15552345678?text=Hi%20Minhaz%2C%20I%27m%20interested%20in%20a%20property%20on%20RealtorMinhaz"
+    handle: "+1 929-365-1410",
+    href: "https://wa.me/19293651410?text=Hi%20Minhaz%2C%20I%27m%20interested%20in%20a%20property%20on%20RealtorMinhaz"
   },
   {
     id: "gmail",
@@ -190,8 +190,8 @@ export default function ContactSection({ prefill, onShowToast }) {
               </span>
               <div>
                 <span className="detail-label">Direct Phone / WhatsApp</span>
-                <a href="tel:+15552345678" className="detail-value">
-                  +1 (555) 234-5678
+                <a href="tel:+19293651410" className="detail-value">
+                  +1 929-365-1410
                 </a>
               </div>
             </div>
